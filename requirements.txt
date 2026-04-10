@@ -1,0 +1,46 @@
+# requirements.txt (unificado)
+#
+# Este archivo une tu requirements original y el de "visión estable".
+# OBJETIVO: no perder dependencias y evitar mismatches Torch/Torchvision.
+#
+# Importante (Torch):
+# - Mantené torch + torchvision + torchaudio en la MISMA "línea" de versiones.
+# - Hoy (CPU): dejá el bloque CPU activo.
+# - Cuando migres a GPU (CUDA): comentá el bloque CPU y descomentá el bloque CUDA (cuXXX) que corresponda.
+#
+# Nota sobre índices:
+# - Usamos --extra-index-url (NO --index-url) para NO romper la instalación del resto de paquetes desde PyPI.
+
+# =====================
+# Dependencias del bot
+# =====================
+numpy>=1.23
+pandas
+opencv-python>=4.7
+mss>=9.0
+pyautogui
+pytesseract>=0.3.10
+Pillow>=9.5
+pycountry>=22.3
+youtube-transcript-api>=0.6.2
+yt-dlp>=2025.1.0
+
+# =====================
+# Stack Torch (elegí 1)
+# =====================
+
+# --- CPU (ACTIVO HOY) ---
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.6.0
+torchvision==0.21.0
+torchaudio==2.6.0
+
+# --- CUDA (FUTURO) ---
+# 1) Comentá el bloque CPU de arriba.
+# 2) Descomentá este bloque y elegí tu cuXXX.
+#    Ejemplos comunes: cu118, cu121, cu124 (depende de tu driver y toolkit).
+#
+# --extra-index-url https://download.pytorch.org/whl/cu121
+# torch==2.6.0
+# torchvision==0.21.0
+# torchaudio==2.6.0

@@ -1,0 +1,448 @@
+GUIA DE EJECUCIONES (.BAT) - Jarvis_Quotex_Bot
+
+Ubicación: copiá estos .BAT en la RAÍZ del proyecto (misma carpeta donde está main.py).
+Todos activan automáticamente el entorno virtual .venv y luego ejecutan main.py con distintos flags.
+
+1) SIGNIFICADO DE LOS FLAGS (según main.py)
+
+MODO:
+- --train  : Modo TRAINING (entrena/actualiza la política). Recomendado entrenar en DEMO.
+- --real   : Modo REAL/EVALUACIÓN (NO entrena; solo usa pesos congelados).
+- (sin modo): AUTO. Usa cfg['risk']['training_mode'] de core/settings.py. OJO: si forzás cuenta con --demo/--live, main.py lo pasa a REAL (sin entrenamiento) a menos que también uses --train.
+
+CUENTA (UI Quotex):
+- --demo   : Fuerza cuenta DEMO por OCR/UI.
+- --live   : Fuerza cuenta REAL por OCR/UI.
+- (sin flag): AUTO (el bot detecta/elige según UI).
+
+EXPLICACIÓN:
+- --explain     : Activa la explicación humana (Conclusión/Evidencias/Riesgos...).
+- --no-explain  : Desactiva explicación.
+- (sin flag)    : DEFAULT (respeta cfg['explain']['enabled']).
+
+PARÁMETROS DE ENTRENAMIENTO (solo afectan si hay --train):
+- --warmup N            : trades mínimos en replay buffer antes de entrenar (default 128).
+- --release-every N     : cada cuántos trades se guarda un release (default 500).
+- --replay-save-every N : cada cuántos trades se persiste replay buffer (default 5).
+- --replay-path RUTA    : dónde se guarda el replay buffer (default checkpoints/replay_buffer.pkl).
+- --no-replay-persist   : no guarda replay buffer a disco (solo RAM).
+
+2) CONSEJOS RÁPIDOS DE USO
+
+- Para ENTRENAR en DEMO (tu caso típico): BOT_TRAIN_DEMO_DEFAULT.bat
+- Para OPERAR sin entrenar en LIVE: BOT_REAL_LIVE_DEFAULT.bat (peligroso si no querés operar real).
+- Si querés ver explicación detallada: usar los *_EXPLAIN.bat.
+- Si querés logs más limpios: usar los *_NOEXPLAIN.bat.
+- Si recién reseteaste replay buffer: usá WARMUP32 o WARMUP64 para que empiece a ajustar antes (más agresivo).
+
+3) NOTA DEL PAQUETE (README original)
+
+Estos .BAT deben colocarse en la RAIZ del proyecto (misma carpeta donde esta main.py).
+Todos asumen que existe el entorno virtual en .venv\ (creado con python -m venv .venv) y que ya instalaste requirements.txt.
+
+Nombres:
+- BOT_<MODO>_<CUENTA>_<EXPLAIN>.bat
+  MODO: AUTO / TRAIN / REAL
+  CUENTA: AUTO / DEMO / LIVE
+  EXPLAIN: DEFAULT / EXPLAIN / NOEXPLAIN
+
+Extras:
+- BATs con WARMUP, NO_REPLAY_PERSIST, etc.
+- BOT_CUSTOM_PARAMS.bat permite elegir parametros al ejecutar.
+
+Si se abre una consola y se cierra rapido, revisa el mensaje de error y/o ejecuta el .bat desde CMD para ver logs completos.
+
+4) LISTA COMPLETA DE EJECUCIONES
+
+========================================================================
+ARCHIVO: BOT_AUTO_AUTO_DEFAULT.bat
+COMANDO: python main.py
+MODO:    AUTO (usa cfg['risk']['training_mode'] salvo que se fuerce cuenta)
+CUENTA:  AUTO (no fuerza; el bot detecta/elige según UI)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Ejecución automática según flags (ver arriba).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_AUTO_AUTO_EXPLAIN.bat
+COMANDO: python main.py --explain
+MODO:    AUTO (usa cfg['risk']['training_mode'] salvo que se fuerce cuenta)
+CUENTA:  AUTO (no fuerza; el bot detecta/elige según UI)
+INFO:    EXPLAIN ON (imprime explicación humana: Conclusión/Evidencias/Riesgos/Expiración).
+DESCRIPCIÓN: Ejecución automática según flags (ver arriba).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_AUTO_AUTO_NOEXPLAIN.bat
+COMANDO: python main.py --no-explain
+MODO:    AUTO (usa cfg['risk']['training_mode'] salvo que se fuerce cuenta)
+CUENTA:  AUTO (no fuerza; el bot detecta/elige según UI)
+INFO:    EXPLAIN OFF (no imprime explicación humana).
+DESCRIPCIÓN: Ejecución automática según flags (ver arriba).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_AUTO_DEMO_DEFAULT.bat
+COMANDO: python main.py --demo
+MODO:    AUTO (usa cfg['risk']['training_mode'] salvo que se fuerce cuenta)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+NOTA:    Aunque el nombre diga AUTO, al forzar --demo/--live main.py pone TRAINING_MODE=False (solo inferencia).
+DESCRIPCIÓN: Ejecución automática según flags (ver arriba).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_AUTO_DEMO_EXPLAIN.bat
+COMANDO: python main.py --demo --explain
+MODO:    AUTO (usa cfg['risk']['training_mode'] salvo que se fuerce cuenta)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    EXPLAIN ON (imprime explicación humana: Conclusión/Evidencias/Riesgos/Expiración).
+NOTA:    Aunque el nombre diga AUTO, al forzar --demo/--live main.py pone TRAINING_MODE=False (solo inferencia).
+DESCRIPCIÓN: Ejecución automática según flags (ver arriba).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_AUTO_DEMO_NOEXPLAIN.bat
+COMANDO: python main.py --demo --no-explain
+MODO:    AUTO (usa cfg['risk']['training_mode'] salvo que se fuerce cuenta)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    EXPLAIN OFF (no imprime explicación humana).
+NOTA:    Aunque el nombre diga AUTO, al forzar --demo/--live main.py pone TRAINING_MODE=False (solo inferencia).
+DESCRIPCIÓN: Ejecución automática según flags (ver arriba).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_AUTO_LIVE_DEFAULT.bat
+COMANDO: python main.py --live
+MODO:    AUTO (usa cfg['risk']['training_mode'] salvo que se fuerce cuenta)
+CUENTA:  LIVE (fuerza cuenta REAL por UI/OCR)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+NOTA:    Aunque el nombre diga AUTO, al forzar --demo/--live main.py pone TRAINING_MODE=False (solo inferencia).
+DESCRIPCIÓN: Ejecución automática según flags (ver arriba).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_AUTO_LIVE_EXPLAIN.bat
+COMANDO: python main.py --live --explain
+MODO:    AUTO (usa cfg['risk']['training_mode'] salvo que se fuerce cuenta)
+CUENTA:  LIVE (fuerza cuenta REAL por UI/OCR)
+INFO:    EXPLAIN ON (imprime explicación humana: Conclusión/Evidencias/Riesgos/Expiración).
+NOTA:    Aunque el nombre diga AUTO, al forzar --demo/--live main.py pone TRAINING_MODE=False (solo inferencia).
+DESCRIPCIÓN: Ejecución automática según flags (ver arriba).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_AUTO_LIVE_NOEXPLAIN.bat
+COMANDO: python main.py --live --no-explain
+MODO:    AUTO (usa cfg['risk']['training_mode'] salvo que se fuerce cuenta)
+CUENTA:  LIVE (fuerza cuenta REAL por UI/OCR)
+INFO:    EXPLAIN OFF (no imprime explicación humana).
+NOTA:    Aunque el nombre diga AUTO, al forzar --demo/--live main.py pone TRAINING_MODE=False (solo inferencia).
+DESCRIPCIÓN: Ejecución automática según flags (ver arriba).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_CUSTOM_PARAMS.bat
+COMANDO: python main.py %MODE% %ACCOUNT% %EXPL% --warmup %WARMUP% --replay-save-every %REPLAY_SAVE_EVERY% --release-every %RELEASE_EVERY% --replay-path "%REPLAY_PATH%" %NO_REPLAY_PERSIST%
+MODO:    AUTO (usa cfg['risk']['training_mode'] salvo que se fuerce cuenta)
+CUENTA:  AUTO (no fuerza; el bot detecta/elige según UI)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Ejecución interactiva. Te pregunta modo/cuenta/explicación y parámetros (warmup, replay-save-every, release-every, replay-path).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_REAL_AUTO_DEFAULT.bat
+COMANDO: python main.py --real
+MODO:    REAL (evaluación/inferencia, NO entrena)
+CUENTA:  AUTO (no fuerza; el bot detecta/elige según UI)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Evalúa sin entrenar y sin forzar cuenta (AUTO UI).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_REAL_AUTO_EXPLAIN.bat
+COMANDO: python main.py --real --explain
+MODO:    REAL (evaluación/inferencia, NO entrena)
+CUENTA:  AUTO (no fuerza; el bot detecta/elige según UI)
+INFO:    EXPLAIN ON (imprime explicación humana: Conclusión/Evidencias/Riesgos/Expiración).
+DESCRIPCIÓN: Evalúa sin entrenar y sin forzar cuenta (AUTO UI).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_REAL_AUTO_NOEXPLAIN.bat
+COMANDO: python main.py --real --no-explain
+MODO:    REAL (evaluación/inferencia, NO entrena)
+CUENTA:  AUTO (no fuerza; el bot detecta/elige según UI)
+INFO:    EXPLAIN OFF (no imprime explicación humana).
+DESCRIPCIÓN: Evalúa sin entrenar y sin forzar cuenta (AUTO UI).
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_REAL_DEMO_DEFAULT.bat
+COMANDO: python main.py --real --demo
+MODO:    REAL (evaluación/inferencia, NO entrena)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Opera en DEMO sin entrenar (evaluación). Útil para validar estabilidad sin modificar pesos.
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_REAL_DEMO_EXPLAIN.bat
+COMANDO: python main.py --real --demo --explain
+MODO:    REAL (evaluación/inferencia, NO entrena)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    EXPLAIN ON (imprime explicación humana: Conclusión/Evidencias/Riesgos/Expiración).
+DESCRIPCIÓN: Opera en DEMO sin entrenar (evaluación). Útil para validar estabilidad sin modificar pesos.
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_REAL_DEMO_NOEXPLAIN.bat
+COMANDO: python main.py --real --demo --no-explain
+MODO:    REAL (evaluación/inferencia, NO entrena)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    EXPLAIN OFF (no imprime explicación humana).
+DESCRIPCIÓN: Opera en DEMO sin entrenar (evaluación). Útil para validar estabilidad sin modificar pesos.
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_REAL_LIVE_DEFAULT.bat
+COMANDO: python main.py --real --live
+MODO:    REAL (evaluación/inferencia, NO entrena)
+CUENTA:  LIVE (fuerza cuenta REAL por UI/OCR)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Opera en LIVE sin entrenar. Usa pesos congelados.
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_REAL_LIVE_EXPLAIN.bat
+COMANDO: python main.py --real --live --explain
+MODO:    REAL (evaluación/inferencia, NO entrena)
+CUENTA:  LIVE (fuerza cuenta REAL por UI/OCR)
+INFO:    EXPLAIN ON (imprime explicación humana: Conclusión/Evidencias/Riesgos/Expiración).
+DESCRIPCIÓN: Opera en LIVE sin entrenar. Usa pesos congelados.
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_REAL_LIVE_NOEXPLAIN.bat
+COMANDO: python main.py --real --live --no-explain
+MODO:    REAL (evaluación/inferencia, NO entrena)
+CUENTA:  LIVE (fuerza cuenta REAL por UI/OCR)
+INFO:    EXPLAIN OFF (no imprime explicación humana).
+DESCRIPCIÓN: Opera en LIVE sin entrenar. Usa pesos congelados.
+DETALLES:
+- NO entrena: solo inferencia. (Si no pasás --train, main.py desactiva training cuando usás --real o forzás cuenta con --demo/--live).
+- En modo REAL: usa core/modelo_pesos_final.pth (release). Si no existe y hay default.pth, lo copia una vez para evaluar.
+========================================================================
+ARCHIVO: BOT_TRAIN_AUTO_DEFAULT.bat
+COMANDO: python main.py --train
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  AUTO (no fuerza; el bot detecta/elige según UI)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Entrena sin forzar cuenta (AUTO UI). Útil si dejás que el bot seleccione la cuenta según detección UI.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup por defecto: 128 trades (según main.py).
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.
+========================================================================
+ARCHIVO: BOT_TRAIN_AUTO_EXPLAIN.bat
+COMANDO: python main.py --train --explain
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  AUTO (no fuerza; el bot detecta/elige según UI)
+INFO:    EXPLAIN ON (imprime explicación humana: Conclusión/Evidencias/Riesgos/Expiración).
+DESCRIPCIÓN: Entrena sin forzar cuenta (AUTO UI). Útil si dejás que el bot seleccione la cuenta según detección UI.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup por defecto: 128 trades (según main.py).
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.
+========================================================================
+ARCHIVO: BOT_TRAIN_AUTO_NOEXPLAIN.bat
+COMANDO: python main.py --train --no-explain
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  AUTO (no fuerza; el bot detecta/elige según UI)
+INFO:    EXPLAIN OFF (no imprime explicación humana).
+DESCRIPCIÓN: Entrena sin forzar cuenta (AUTO UI). Útil si dejás que el bot seleccione la cuenta según detección UI.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup por defecto: 128 trades (según main.py).
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.
+========================================================================
+ARCHIVO: BOT_TRAIN_DEMO_DEFAULT.bat
+COMANDO: python main.py --train --demo
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Entrena en DEMO. Actualiza pesos y memoria. Es el setup más recomendado para acumular experiencia sin riesgo real.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup por defecto: 128 trades (según main.py).
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.
+========================================================================
+ARCHIVO: BOT_TRAIN_DEMO_DEFAULT_NO_REPLAY_PERSIST.bat
+COMANDO: python main.py --train --demo --no-replay-persist
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Entrena en DEMO. Actualiza pesos y memoria. Es el setup más recomendado para acumular experiencia sin riesgo real.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup por defecto: 128 trades (según main.py).
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.
+- No guarda replay buffer en disco (solo RAM).
+========================================================================
+ARCHIVO: BOT_TRAIN_DEMO_DEFAULT_RELEASE_EVERY_100.bat
+COMANDO: python main.py --train --demo --release-every 100
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Entrena en DEMO. Actualiza pesos y memoria. Es el setup más recomendado para acumular experiencia sin riesgo real.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup por defecto: 128 trades (según main.py).
+- replay-save-every por defecto: 5.
+- Guarda release (core/modelo_pesos_final.pth) cada 100 trades lifetime.
+========================================================================
+ARCHIVO: BOT_TRAIN_DEMO_DEFAULT_REPLAY_SAVE_EVERY_1.bat
+COMANDO: python main.py --train --demo --replay-save-every 1
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Entrena en DEMO. Actualiza pesos y memoria. Es el setup más recomendado para acumular experiencia sin riesgo real.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup por defecto: 128 trades (según main.py).
+- Persiste replay buffer cada 1 trades lifetime.
+- release-every por defecto: 500.
+========================================================================
+ARCHIVO: BOT_TRAIN_DEMO_DEFAULT_WARMUP128.bat
+COMANDO: python main.py --train --demo --warmup 128
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Entrena en DEMO. Actualiza pesos y memoria. Es el setup más recomendado para acumular experiencia sin riesgo real.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup configurado a 128 trades.
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.
+========================================================================
+ARCHIVO: BOT_TRAIN_DEMO_DEFAULT_WARMUP32.bat
+COMANDO: python main.py --train --demo --warmup 32
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Entrena en DEMO. Actualiza pesos y memoria. Es el setup más recomendado para acumular experiencia sin riesgo real.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup configurado a 32 trades.
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.
+========================================================================
+ARCHIVO: BOT_TRAIN_DEMO_DEFAULT_WARMUP64.bat
+COMANDO: python main.py --train --demo --warmup 64
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Entrena en DEMO. Actualiza pesos y memoria. Es el setup más recomendado para acumular experiencia sin riesgo real.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup configurado a 64 trades.
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.
+========================================================================
+ARCHIVO: BOT_TRAIN_DEMO_EXPLAIN.bat
+COMANDO: python main.py --train --demo --explain
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    EXPLAIN ON (imprime explicación humana: Conclusión/Evidencias/Riesgos/Expiración).
+DESCRIPCIÓN: Entrena en DEMO. Actualiza pesos y memoria. Es el setup más recomendado para acumular experiencia sin riesgo real.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup por defecto: 128 trades (según main.py).
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.
+========================================================================
+ARCHIVO: BOT_TRAIN_DEMO_NOEXPLAIN.bat
+COMANDO: python main.py --train --demo --no-explain
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  DEMO (fuerza cuenta DEMO por UI/OCR)
+INFO:    EXPLAIN OFF (no imprime explicación humana).
+DESCRIPCIÓN: Entrena en DEMO. Actualiza pesos y memoria. Es el setup más recomendado para acumular experiencia sin riesgo real.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup por defecto: 128 trades (según main.py).
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.
+========================================================================
+ARCHIVO: BOT_TRAIN_LIVE_DEFAULT.bat
+COMANDO: python main.py --train --live
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  LIVE (fuerza cuenta REAL por UI/OCR)
+INFO:    DEFAULT (usa lo configurado en cfg['explain']['enabled']).
+DESCRIPCIÓN: Entrena en LIVE (cuenta real). Solo usar si aceptás riesgo real. No recomendado para pruebas.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup por defecto: 128 trades (según main.py).
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.
+========================================================================
+ARCHIVO: BOT_TRAIN_LIVE_EXPLAIN.bat
+COMANDO: python main.py --train --live --explain
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  LIVE (fuerza cuenta REAL por UI/OCR)
+INFO:    EXPLAIN ON (imprime explicación humana: Conclusión/Evidencias/Riesgos/Expiración).
+DESCRIPCIÓN: Entrena en LIVE (cuenta real). Solo usar si aceptás riesgo real. No recomendado para pruebas.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup por defecto: 128 trades (según main.py).
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.
+========================================================================
+ARCHIVO: BOT_TRAIN_LIVE_NOEXPLAIN.bat
+COMANDO: python main.py --train --live --no-explain
+MODO:    TRAIN (entrena y actualiza pesos)
+CUENTA:  LIVE (fuerza cuenta REAL por UI/OCR)
+INFO:    EXPLAIN OFF (no imprime explicación humana).
+DESCRIPCIÓN: Entrena en LIVE (cuenta real). Solo usar si aceptás riesgo real. No recomendado para pruebas.
+DETALLES:
+- Carga pesos desde checkpoints/default.pth si existe; si no, arranca en random.
+- Puede entrenar (gradiente) SOLO después de juntar warmup trades en replay buffer.
+- Warmup por defecto: 128 trades (según main.py).
+- replay-save-every por defecto: 5.
+- release-every por defecto: 500.

@@ -1,0 +1,118 @@
+Objetivo y regla de oro
+
+Entrenamiento real-time acumulado: siempre en DEMO + TRAIN
+
+Operar real: siempre en REAL + LIVE (sin entrenar)
+
+Paso 1 — Entrenar en DEMO hasta llegar a 128
+✅ .BAT a usar ahora
+
+BOT_TRAIN_DEMO_DEFAULT.bat
+
+Esto ejecuta:
+
+python main.py --train --demo
+
+Guarda pesos en checkpoints/default.pth
+
+Va guardando replay buffer en checkpoints/replay_buffer.pkl
+
+El contador total_trades_lifetime sube en checkpoints/training_progress.json
+
+Cómo saber si ya llegaste a 128
+
+Tenés 2 formas (rápidas):
+
+A) Mirando logs
+Buscá una línea tipo:
+
+total_trades_lifetime=...
+o cualquier log que muestre “lifetime” / “trade count”.
+
+B) Mirando el archivo
+Abrí:
+
+checkpoints/training_progress.json
+y revisá total_trades_lifetime.
+
+✅ Cuando total_trades_lifetime >= 128, ya cumpliste el warmup.
+
+Importante: aunque no llegues a 128, podés seguir usando el mismo .BAT. El bot acumula memoria igual. La diferencia es que antes de 128 suele “entrenar menos” o “todavía no actualiza agresivamente”.
+
+Paso 2 — Seguir entrenando después de 128 (mismo comando)
+✅ Seguís usando el MISMO .BAT
+
+BOT_TRAIN_DEMO_DEFAULT.bat
+
+No cambiás nada.
+
+A partir de 128, el bot ya tiene buffer suficiente y empieza a ajustar con más sentido.
+
+Cuanto más acumules (200, 500, 1000+), mejor.
+
+📌 Recomendación práctica:
+
+Seguí entrenando mínimo 500 trades en demo antes de considerar live (más si podés).
+
+Paso 3 — Congelar entrenamiento y pasar a operar REAL/LIVE
+
+Acá hay una decisión importante: en tu bot, --real implica “no entrenar y usar release”.
+
+✅ .BAT para operar REAL/LIVE
+
+BOT_REAL_LIVE_DEFAULT.bat
+
+Esto ejecuta:
+
+python main.py --real --live
+
+NO entrena
+
+Usa core/modelo_pesos_final.pth como “release”
+
+Pero… ¿cómo pasás el conocimiento de default.pth al “release”?
+
+Tu entrenamiento guarda/actualiza principalmente en:
+
+checkpoints/default.pth
+
+Tu modo REAL usa:
+
+core/modelo_pesos_final.pth
+
+Entonces antes de operar live, hacé UNA de estas dos:
+
+Opción A (recomendada): dejar que el bot genere releases
+
+Dejá correr en train hasta que se guarde un release por release_every.
+
+Si release_every está alto (ej 500), esperás a llegar ahí.
+
+Opción B (rápida): copiar default → release manualmente
+Cuando ya estés conforme con el entrenamiento en demo:
+
+Copiás: checkpoints\default.pth
+
+A: core\modelo_pesos_final.pth (sobrescribiendo)
+
+Así te asegurás de que LIVE use el modelo más reciente entrenado.
+
+Resumen ultra simple (tu “receta”)
+
+Entrenar (siempre):
+👉 BOT_TRAIN_DEMO_DEFAULT.bat
+Hasta total_trades_lifetime >= 128 y luego seguís acumulando.
+
+Cuando quieras operar en real:
+
+Copiá checkpoints\default.pth → core\modelo_pesos_final.pth (si no querés esperar release automático)
+
+Ejecutá:
+👉 BOT_REAL_LIVE_DEFAULT.bat
+
+Consejo de seguridad (muy importante)
+
+Antes de operar LIVE, probá primero:
+
+BOT_REAL_DEMO_DEFAULT.bat (si lo tenés) = --real --demo
+Así confirmás que en “modo real” (sin entrenar) el bot opera estable pero en DEMO.

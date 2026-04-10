@@ -1,0 +1,43 @@
+Cuando abrís CMD siempre arranca en C:\... (normal). Para ejecutar el bot con el venv, hacés 3 pasos: ir a la carpeta, activar venv, correr.
+
+Opción 1 (recomendada): comandos manuales en CMD
+
+Suponiendo que tu proyecto está en:
+
+D:\USUARIO\Desktop\Jarvis_Quotex_Bot
+
+Cambiar de unidad y carpeta:
+
+cd /d D:\USUARIO\Desktop\Jarvis_Quotex_Bot
+
+El /d es clave: cambia también de C: a D:.
+
+Activar el venv:
+
+.venv\Scripts\activate.bat
+
+Ejecutar el bot:
+
+python main.py --train --demo
+
+Cuando el venv está activo, vas a ver (.venv) al inicio de la línea.
+
+Opción 2: hacerlo en 1 solo comando (sin “activar” venv)
+
+Si querés ejecutar directo sin activar venv (igual funciona):
+
+D:\USUARIO\Desktop\Jarvis_Quotex_Bot\.venv\Scripts\python.exe D:\USUARIO\Desktop\Jarvis_Quotex_Bot\main.py --train --demo
+
+Opción 3: crear un archivo run_bot.bat (doble click)
+
+Dentro de D:\USUARIO\Desktop\Jarvis_Quotex_Bot\ creá un archivo llamado run_bot.bat con esto:
+
+@echo off
+cd /d D:\USUARIO\Desktop\Jarvis_Quotex_Bot
+call .venv\Scripts\activate.bat
+python main.py --train --demo
+pause
+
+Luego lo ejecutás con doble click y listo.
+
+

@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File 
+"C:\Users\Roldan\AppData\Local\Programs\Python\Python310\lib\pathlib.py", line 
+1175, in mkdir

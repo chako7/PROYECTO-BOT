@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+debug_snaps/
+debug_auto_colors_safe/
+dataset/
+reports/
+*.pth
+checkpoints/*.pth
+*.png
+*.jpg

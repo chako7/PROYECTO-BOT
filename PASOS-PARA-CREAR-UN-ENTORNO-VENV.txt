@@ -1,0 +1,51 @@
+Qué hacer ahora (Windows CMD) — pasos exactos
+
+Entrá a la carpeta del bot y hacé esto:
+
+0) Ir a la carpeta del proyecto
+
+cd /d D:\USUARIO\Desktop\Jarvis_Quotex_Bot
+
+1) Crear el venv
+
+python -m venv .venv
+
+2) Activarlo (CMD)
+
+.venv\Scripts\activate.bat
+
+3) Confirmar que estás usando el python del venv
+
+where python
+python --version
+
+✅ Debería mostrar primero algo como:
+D:\USUARIO\Desktop\Jarvis_Quotex_Bot\.venv\Scripts\python.exe
+
+4) Subir pip
+
+python -m pip install --upgrade pip
+
+5) Instalar dependencias (requirements unificado)
+
+pip install -r requirements.txt
+
+6) Verificar torch/torchvision y CPU
+
+python -c "import torch, torchvision; print('torch', torch.__version__); print('tv', torchvision.__version__); print('cuda', torch.cuda.is_available())"
+
+7) Correr el bot (ya dentro del venv)
+
+
+
+Cómo pasar a CUDA en el futuro (sin romper nada)
+
+Cuando tengas GPU y quieras CUDA:
+
+borrás la carpeta .venv
+
+creás un venv nuevo
+
+en requirements.txt comentás el bloque CPU y activás el bloque CUDA (cuXXX)
+
+reinstalás.
